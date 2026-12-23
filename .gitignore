@@ -3,3 +3,6 @@
 
 # Variáveis de ambiente e segredos
 .env
+
+# Bancos vetoriais do Chroma gerados pelos notebooks (recriados ao rodar as células de embeddings)
+chroma*/
