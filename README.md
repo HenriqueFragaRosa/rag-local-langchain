@@ -68,6 +68,14 @@ As instruções serão adicionadas conforme as etapas forem concluídas.
 
 Esta seção registra o que cada etapa ensinou, com os testes e resultados obtidos.
 
+## Documentos de teste
+
+| Arquivo | Origem |
+|---|---|
+| `files_library/Regras_do_Jogo_2023_24.pdf` | *Regras do Jogo 2023/24*, publicação de [The International Football Association Board (IFAB)](https://www.theifab.com). Obtido no [site da Federação Paulista de Futebol](https://futebolpaulista.com.br/Repositorio/Arbitro/REGRAS/RegrasJogo/Regras_do_Jogo_2023_24.pdf). |
+
+Todos os direitos sobre os documentos pertencem aos seus autores. Eles estão aqui apenas como material de teste para fins de estudo.
+
 ## Autor
 
 **Henrique Fraga da Rosa**: [LinkedIn](https://www.linkedin.com/in/henriquefragar/)
