@@ -50,14 +50,17 @@ Ambiente de desenvolvimento: MacBook Air M5 com 16 GB de memória, com os modelo
 
 ## Andamento
 
-- [ ] Configuração do ambiente
-- [ ] Leitura de documentos (PDF e texto)
-- [ ] Divisão do texto em trechos (chunking)
-- [ ] Geração de embeddings
-- [ ] Armazenamento e busca no banco vetorial
-- [ ] Geração da resposta com citação das fontes
+- [x] Configuração do ambiente
+- [x] Leitura de documentos PDF
+- [ ] Leitura de documentos de texto
+- [x] Divisão do texto em trechos (chunking)
+- [x] Geração de embeddings
+- [x] Armazenamento e busca no banco vetorial
+- [x] Geração da resposta com citação das fontes
+- [x] Ajuste de parâmetros: tamanho dos trechos e número de trechos buscados
+- [ ] Validação com mais perguntas, incluindo perguntas sem resposta no documento
 - [ ] Comparação das respostas com e sem RAG
-- [ ] Ajuste de parâmetros: tamanho dos trechos, número de trechos buscados e reranking
+- [ ] Reranking dos trechos recuperados
 - [ ] Interface para uso fora do terminal
 
 ## Como executar
@@ -67,6 +70,30 @@ As instruções serão adicionadas conforme as etapas forem concluídas.
 ## Aprendizados
 
 Esta seção registra o que cada etapa ensinou, com os testes e resultados obtidos.
+
+### Projeto 1: agente de regras do futebol
+
+**Pergunta de teste:** "Um jogador pode usar a mão para fazer um gol?"
+
+**Resposta correta, segundo o PDF (Regra 12, pág. 102):** não. A regra diz que "cometerá uma infração o jogador que [...] marcar um gol no adversário diretamente com a mão ou o braço, mesmo que em uma ação acidental". A punição é tiro livre direto.
+
+Mantive a mesma pergunta e mudei uma configuração por vez, sempre com `qwen3:8b` e `bge-m3`. Depois de cada resposta, conferi as afirmações do modelo contra o texto do PDF.
+
+| # | Configuração | Resultado | O que aprendi |
+|---|---|---|---|
+| 1 | Trechos de 500 caracteres, 3 trechos buscados (`k=3`) | Acertou que não pode, mas errou a punição: disse "tiro livre indireto" | O modelo misturou trechos. A punição veio de uma regra do goleiro dentro da própria área, presente em outro trecho. |
+| 2 | Trechos de 500, `k=5` | **Disse que o gol com a mão é válido** | O trecho certo chegou cortado, sem a frase "cometerá uma infração o jogador que:", e o item solto da lista pareceu uma permissão. Os dois trechos a mais eram sobre o goleiro usando as mãos e só trouxeram ruído. **Buscar mais trechos não garante resposta melhor.** |
+| 3 | Trechos de 500, `k=3`, `temperature=0` | Inventou "pênalti" e "pênalti direto" e inverteu uma regra do goleiro | Temperatura zero deixa a resposta **consistente, não correta**: ela serve para comparar configurações. Sem a informação nos trechos, o modelo completa com o que "acha" que sabe. |
+| 4 | **Trechos de 1000, sobreposição de 200**, `k=3`, `temperature=0` | A busca trouxe a regra completa, mas a resposta disse que o gol com a mão "não é considerado uma infração" e, no fim, que o gol é anulado | Trechos maiores **consertaram a busca**. O erro passou a ser da **geração**: o modelo tinha o texto certo e leu ao contrário. |
+| 5 | Igual ao 4, com o raciocínio do Qwen3 ativado explicitamente (`reasoning=True`) | Resposta idêntica, palavra por palavra | Provavelmente o raciocínio já estava ativo por padrão. Mudar um parâmetro sem efeito também é um resultado. |
+| 6 | Igual ao 5, com **prompt próprio em português** | **Correta**, com a frase do PDF citada entre aspas | O prompt padrão do `RetrievalQA` é curto e em inglês. Pedir que o modelo use só os trechos, confira a frase que abre cada lista e **cite literalmente o texto** eliminou as invenções. |
+
+**Conclusões**
+
+- **Separar busca de geração é o primeiro passo para depurar um RAG.** Olhar os trechos recuperados mostra de quem é o erro: se o trecho certo não veio, o problema está no chunking ou na busca; se veio e a resposta errou, está no modelo ou no prompt.
+- **Chunking afeta o significado, não só o tamanho.** Uma lista separada da frase que a introduz pode ser lida como o contrário do que diz.
+- **Pedir citação literal é uma defesa barata contra invenção.** Para afirmar algo, o modelo precisa encontrar a frase que sustenta a afirmação.
+- **Limitação:** este é um teste de uma pergunta só. O próximo passo é validar com mais perguntas, incluindo uma cuja resposta não está no PDF e outras sobre regras com exceções.
 
 ## Documentos de teste
 
