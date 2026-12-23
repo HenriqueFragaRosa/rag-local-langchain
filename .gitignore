@@ -1,0 +1,5 @@
+# Ambiente virtual do Python (criado pelo uv)
+.venv/
+
+# Variáveis de ambiente e segredos
+.env
