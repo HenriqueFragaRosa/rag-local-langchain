@@ -87,12 +87,14 @@ Mantive a mesma pergunta e mudei uma configuração por vez, sempre com `qwen3:8
 | 4 | **Trechos de 1000, sobreposição de 200**, `k=3`, `temperature=0` | A busca trouxe a regra completa, mas a resposta disse que o gol com a mão "não é considerado uma infração" e, no fim, que o gol é anulado | Trechos maiores **consertaram a busca**. O erro passou a ser da **geração**: o modelo tinha o texto certo e leu ao contrário. |
 | 5 | Igual ao 4, com o raciocínio do Qwen3 ativado explicitamente (`reasoning=True`) | Resposta idêntica, palavra por palavra | Provavelmente o raciocínio já estava ativo por padrão. Mudar um parâmetro sem efeito também é um resultado. |
 | 6 | Igual ao 5, com **prompt próprio em português** | **Correta**, com a frase do PDF citada entre aspas | O prompt padrão do `RetrievalQA` é curto e em inglês. Pedir que o modelo use só os trechos, confira a frase que abre cada lista e **cite literalmente o texto** eliminou as invenções. |
+| 7 | Igual ao 6, com o banco vetorial usando **similaridade de cosseno** no lugar da distância L2, que é o padrão do Chroma | Os mesmos 3 trechos, na mesma ordem, e a mesma resposta | Os vetores do `bge-m3` saem **normalizados**: medi o comprimento do vetor da pergunta e deu 1,0. Com vetores de comprimento 1, L2 e cosseno colocam os trechos na mesma ordem. Aqui, trocar a métrica não muda o resultado. |
 
 **Conclusões**
 
 - **Separar busca de geração é o primeiro passo para depurar um RAG.** Olhar os trechos recuperados mostra de quem é o erro: se o trecho certo não veio, o problema está no chunking ou na busca; se veio e a resposta errou, está no modelo ou no prompt.
 - **Chunking afeta o significado, não só o tamanho.** Uma lista separada da frase que a introduz pode ser lida como o contrário do que diz.
 - **Pedir citação literal é uma defesa barata contra invenção.** Para afirmar algo, o modelo precisa encontrar a frase que sustenta a afirmação.
+- **Vale conhecer o modelo de embeddings antes de escolher a métrica.** Se os vetores já vêm normalizados, L2 e cosseno ordenam os trechos igual. Também é bom conferir a configuração que ficou gravada no banco: na primeira tentativa escrevi a chave como `"hnsw"` em vez de `"hnsw:space"`, e o Chroma ignorou a chave sem dar erro e manteve L2.
 - **Limitação:** este é um teste de uma pergunta só. O próximo passo é validar com mais perguntas, incluindo uma cuja resposta não está no PDF e outras sobre regras com exceções.
 
 ## Documentos de teste
